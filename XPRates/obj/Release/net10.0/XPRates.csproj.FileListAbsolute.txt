@@ -1,0 +1,11 @@
+D:\Games\SPT\ModSource\XPRates\bin\Release\net10.0\XPRates.dll
+D:\Games\SPT\ModSource\XPRates\obj\Release\net10.0\XPRates.csproj.AssemblyReference.cache
+D:\Games\SPT\ModSource\XPRates\obj\Release\net10.0\XPRates.GeneratedMSBuildEditorConfig.editorconfig
+D:\Games\SPT\ModSource\XPRates\obj\Release\net10.0\XPRates.AssemblyInfoInputs.cache
+D:\Games\SPT\ModSource\XPRates\obj\Release\net10.0\XPRates.AssemblyInfo.cs
+D:\Games\SPT\ModSource\XPRates\obj\Release\net10.0\XPRates.csproj.CoreCompileInputs.cache
+D:\Games\SPT\ModSource\XPRates\obj\Release\net10.0\XPRates.dll
+D:\Games\SPT\ModSource\XPRates\obj\Release\net10.0\refint\XPRates.dll
+D:\Games\SPT\ModSource\XPRates\obj\Release\net10.0\ref\XPRates.dll
+D:\Games\SPT\ModSource\XPRates\obj\Release\net10.0\EmbeddedAttribute.cs
+D:\Games\SPT\ModSource\XPRates\obj\Release\net10.0\ValidatableTypeAttribute.cs

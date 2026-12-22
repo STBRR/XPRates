@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>XPRates</AssemblyName>
+    <RootNamespace>XPRates</RootNamespace>
+    <Version>1.1.0</Version>
+    <GenerateStaticWebAssetsManifest>false</GenerateStaticWebAssetsManifest>
+    <StaticWebAssetsEnabled>false</StaticWebAssetsEnabled>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <DebugType>none</DebugType>
+    <!-- Path to the SPT server runtime folder (holds SPT.Server.exe and the SPTarkov.*.dll files) -->
+    <SptRuntime Condition="'$(SptRuntime)' == ''">D:\Games\SPT\SPT_Runtime</SptRuntime>
+    <ModDeployDir>$(SptRuntime)\user\mods\XPRates</ModDeployDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="SPTarkov.Server.Core"><HintPath>$(SptRuntime)\SPTarkov.Server.Core.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="SPTarkov.Server.Web"><HintPath>$(SptRuntime)\SPTarkov.Server.Web.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="SPTarkov.DI"><HintPath>$(SptRuntime)\SPTarkov.DI.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="SPTarkov.Common"><HintPath>$(SptRuntime)\SPTarkov.Common.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="MudBlazor"><HintPath>$(SptRuntime)\MudBlazor.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="SemanticVersioning"><HintPath>$(SptRuntime)\SemanticVersioning.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+
+  <!-- After a build, copy the mod dll into the SPT mods folder. config.json is created by the mod on first start. -->
+  <Target Name="DeployToSpt" AfterTargets="Build" Condition="Exists('$(SptRuntime)\user\mods')">
+    <MakeDir Directories="$(ModDeployDir)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(ModDeployDir)" />
+    <Message Importance="high" Text="XPRates deployed to $(ModDeployDir)" />
+  </Target>
+
+</Project>

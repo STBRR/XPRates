@@ -1,0 +1,165 @@
+@page "/xprates"
+@namespace XPRates.Web
+@attribute [Authorize(Policy = "Administrator")]
+@layout BaseMudBlazorLayout
+@inject XpRatesConfigStore Store
+@inject ISnackbar Snackbar
+
+<PageTitle>XP Rates</PageTitle>
+
+<MudContainer MaxWidth="MaxWidth.Large" Class="py-6">
+    <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="mb-4" Wrap="Wrap.Wrap">
+        <div>
+            <MudText Typo="Typo.h4">XP Rates</MudText>
+            <MudText Typo="Typo.body2" Class="mud-text-secondary">
+                1.0 = default, 2.0 = double, 0.5 = half, 0 = none
+            </MudText>
+        </div>
+        <MudStack Row="true" Spacing="2">
+            <MudButton Variant="Variant.Outlined" Color="Color.Default" StartIcon="@Icons.Material.Filled.Refresh"
+                       OnClick="Reload" Disabled="_saving">Reload</MudButton>
+            <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Filled.RestartAlt"
+                       OnClick="ResetToDefaults" Disabled="_saving">All to 1.0</MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Save"
+                       OnClick="SaveAsync" Disabled="_saving">Save &amp; apply</MudButton>
+        </MudStack>
+    </MudStack>
+
+    @if (_dirty)
+    {
+        <MudAlert Severity="Severity.Warning" Dense="true" Class="mb-4">You have unsaved changes.</MudAlert>
+    }
+
+    <MudAlert Severity="Severity.Info" Dense="true" Class="mb-4">
+        Changes apply to the server right away, without a restart. Quest XP changes take effect immediately, and daily/weekly XP applies to newly generated quests.
+        The game client loads kill, looting, healing, raid end and skill values when it starts, so restart the game for those.
+    </MudAlert>
+
+    <MudPaper Class="pa-4 mb-4" Elevation="1">
+        <MudGrid>
+            <MudItem xs="12" md="6">
+                <MudSwitch T="bool" Value="_edit.Enabled" ValueChanged="v => Set(() => _edit.Enabled = v)" Color="Color.Primary"
+                           Label="@(_edit.Enabled ? "Enabled" : "Disabled (all XP at default values)")" />
+            </MudItem>
+            <MudItem xs="12" md="6">
+                <MultiplierField Label="All character XP" Help="Stacks on top of every XP multiplier below (not skills)"
+                                 Value="_edit.AllCharacterXpMultiplier" ValueChanged="v => Set(() => _edit.AllCharacterXpMultiplier = v)" />
+            </MudItem>
+        </MudGrid>
+    </MudPaper>
+
+    <MudGrid>
+        <MudItem xs="12" md="6">
+            <MudPaper Class="pa-4" Elevation="1">
+                <MudText Typo="Typo.h6" Class="mb-3">Quests</MudText>
+                <MultiplierField Label="Trader & story quests" Help="XP rewarded for completing quests"
+                                 AllMultiplier="All" Value="_edit.Quests.TraderQuestXpMultiplier" ValueChanged="v => Set(() => _edit.Quests.TraderQuestXpMultiplier = v)" />
+                <MultiplierField Label="Daily & weekly quests" Help="Applies to newly generated quests"
+                                 AllMultiplier="All" Value="_edit.Quests.DailyWeeklyQuestXpMultiplier" ValueChanged="v => Set(() => _edit.Quests.DailyWeeklyQuestXpMultiplier = v)" />
+            </MudPaper>
+        </MudItem>
+
+        <MudItem xs="12" md="6">
+            <MudPaper Class="pa-4" Elevation="1">
+                <MudText Typo="Typo.h6" Class="mb-3">Combat</MudText>
+                <MultiplierField Label="Kills" Help="Scavs, raiders, rogues, bosses and PMCs"
+                                 AllMultiplier="All" Value="_edit.Kills.KillXpMultiplier" ValueChanged="v => Set(() => _edit.Kills.KillXpMultiplier = v)" />
+                <MultiplierField Label="Damage" Help="XP for damage dealt to enemies"
+                                 AllMultiplier="All" Value="_edit.Kills.DamageXpMultiplier" ValueChanged="v => Set(() => _edit.Kills.DamageXpMultiplier = v)" />
+            </MudPaper>
+        </MudItem>
+
+        <MudItem xs="12" md="6">
+            <MudPaper Class="pa-4" Elevation="1">
+                <MudText Typo="Typo.h6" Class="mb-3">Looting & exploring</MudText>
+                <MultiplierField Label="Searching" Help="Searching containers, bodies and stashes"
+                                 AllMultiplier="All" Value="_edit.Looting.SearchContainersXpMultiplier" ValueChanged="v => Set(() => _edit.Looting.SearchContainersXpMultiplier = v)" />
+                <MultiplierField Label="Picking up items" Help="First time an item type is picked up"
+                                 AllMultiplier="All" Value="_edit.Looting.PickUpItemsXpMultiplier" ValueChanged="v => Set(() => _edit.Looting.PickUpItemsXpMultiplier = v)" />
+                <MultiplierField Label="Examining items" Help="Examining unknown items"
+                                 AllMultiplier="All" Value="_edit.Looting.ExamineItemsXpMultiplier" ValueChanged="v => Set(() => _edit.Looting.ExamineItemsXpMultiplier = v)" />
+                <MultiplierField Label="Locked doors" Help="Unlocking or breaching locked doors"
+                                 AllMultiplier="All" Value="_edit.Looting.UnlockDoorsXpMultiplier" ValueChanged="v => Set(() => _edit.Looting.UnlockDoorsXpMultiplier = v)" />
+            </MudPaper>
+        </MudItem>
+
+        <MudItem xs="12" md="6">
+            <MudPaper Class="pa-4 mb-4" Elevation="1">
+                <MudText Typo="Typo.h6" Class="mb-3">Survival</MudText>
+                <MultiplierField Label="Healing, eating & drinking" Help="XP for restoring health, hydration and energy"
+                                 AllMultiplier="All" Value="_edit.Healing.HealingEatingDrinkingXpMultiplier" ValueChanged="v => Set(() => _edit.Healing.HealingEatingDrinkingXpMultiplier = v)" />
+                <MultiplierField Label="Raid end bonus" Help="Flat bonus for surviving, run through, MIA and transit"
+                                 AllMultiplier="All" Value="_edit.RaidEnd.ExitBonusXpMultiplier" ValueChanged="v => Set(() => _edit.RaidEnd.ExitBonusXpMultiplier = v)" />
+            </MudPaper>
+
+            <MudPaper Class="pa-4" Elevation="1">
+                <MudText Typo="Typo.h6" Class="mb-3">Skills</MudText>
+                <MultiplierField Label="Skill progress speed" Help="Endurance, Strength, Vitality, Search and other skills"
+                                 Value="_edit.Skills.SkillProgressMultiplier" ValueChanged="v => Set(() => _edit.Skills.SkillProgressMultiplier = v)" />
+                <MultiplierField Label="Weapon skill progress speed" Help="Assault Rifles, Pistols and other weapon skills"
+                                 Value="_edit.Skills.WeaponSkillProgressMultiplier" ValueChanged="v => Set(() => _edit.Skills.WeaponSkillProgressMultiplier = v)" />
+            </MudPaper>
+        </MudItem>
+    </MudGrid>
+
+    <MudPaper Class="pa-4 mt-4" Elevation="0" Outlined="true">
+        <MudSwitch T="bool" Value="_edit.LogChangesToServerConsole" ValueChanged="v => Set(() => _edit.LogChangesToServerConsole = v)"
+                   Color="Color.Primary" Label="Log applied multipliers to the server console" />
+        <MudText Typo="Typo.caption" Class="mud-text-secondary">
+            Saved to @Store.ConfigPath. Also editable under Configs → Mod configs → XP Rates.
+        </MudText>
+    </MudPaper>
+</MudContainer>
+
+@code {
+    private XpRatesConfig _edit = new();
+    private bool _dirty;
+    private bool _saving;
+
+    private double All => _edit.AllCharacterXpMultiplier;
+
+    protected override void OnInitialized()
+    {
+        _edit = Store.Config.Clone();
+    }
+
+    private void Set(Action change)
+    {
+        change();
+        _dirty = true;
+    }
+
+    private void Reload()
+    {
+        _edit = Store.Config.Clone();
+        _dirty = false;
+        Snackbar.Add("Loaded the live settings", Severity.Normal);
+    }
+
+    private void ResetToDefaults()
+    {
+        var keepLogging = _edit.LogChangesToServerConsole;
+        _edit = new XpRatesConfig { LogChangesToServerConsole = keepLogging };
+        _dirty = true;
+        Snackbar.Add("All multipliers set to 1.0. Click Save & apply to keep them.", Severity.Info);
+    }
+
+    private async Task SaveAsync()
+    {
+        _saving = true;
+        try
+        {
+            await Store.SaveAndApplyAsync(_edit.Clone(), CancellationToken.None);
+            _dirty = false;
+            Snackbar.Add("XP rates saved and applied", Severity.Success);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Saving failed: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+}

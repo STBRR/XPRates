@@ -1,0 +1,44 @@
+@namespace XPRates.Web
+
+<MudNumericField T="double"
+                 Value="Value"
+                 ValueChanged="OnValueChanged"
+                 Label="@Label"
+                 HelperText="@HelperLine"
+                 Min="0"
+                 Max="1000"
+                 Step="0.1"
+                 Format="0.##"
+                 Variant="Variant.Outlined"
+                 Adornment="Adornment.Start"
+                 AdornmentText="x"
+                 Class="mb-3" />
+
+@code {
+    [Parameter] public string Label { get; set; } = "";
+    [Parameter] public string Help { get; set; } = "";
+    [Parameter] public double Value { get; set; } = 1.0;
+    [Parameter] public EventCallback<double> ValueChanged { get; set; }
+
+    /// <summary>The "all character XP" multiplier, shown as the effective value. Null for skills</summary>
+    [Parameter] public double? AllMultiplier { get; set; }
+
+    private string HelperLine
+    {
+        get
+        {
+            if (AllMultiplier is { } all && Math.Abs(all - 1.0) > 0.0001)
+            {
+                return $"{Help} (effective x{Value * all:0.##})";
+            }
+
+            return Help;
+        }
+    }
+
+    private async Task OnValueChanged(double value)
+    {
+        Value = value;
+        await ValueChanged.InvokeAsync(value);
+    }
+}
