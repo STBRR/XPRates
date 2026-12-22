@@ -1,0 +1,29 @@
+{
+  "enabled": true,
+  "allCharacterXpMultiplier": 1,
+  "quests": {
+    "traderQuestXpMultiplier": 1,
+    "dailyWeeklyQuestXpMultiplier": 1
+  },
+  "kills": {
+    "killXpMultiplier": 1,
+    "damageXpMultiplier": 1
+  },
+  "looting": {
+    "searchContainersXpMultiplier": 100,
+    "pickUpItemsXpMultiplier": 0.9,
+    "examineItemsXpMultiplier": 100,
+    "unlockDoorsXpMultiplier": 1
+  },
+  "healing": {
+    "healingEatingDrinkingXpMultiplier": 1
+  },
+  "raidEnd": {
+    "exitBonusXpMultiplier": 1
+  },
+  "skills": {
+    "skillProgressMultiplier": 1,
+    "weaponSkillProgressMultiplier": 1
+  },
+  "logChangesToServerConsole": true
+}
